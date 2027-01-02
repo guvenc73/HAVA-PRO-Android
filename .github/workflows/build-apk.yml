@@ -2,6 +2,8 @@ name: HAVA PRO APK
 on:
   workflow_dispatch:
   push:
+    branches: [ main, feature/localization-and-theme ]
+  pull_request:
     branches: [ main ]
 permissions:
   contents: read
@@ -10,6 +12,11 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Check weather app JavaScript syntax
+        run: node --check app/src/main/assets/app.js
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -17,8 +24,10 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle --no-daemon assembleDebug
+      - name: Build debug APK
+        run: gradle --no-daemon assembleDebug
       - uses: actions/upload-artifact@v4
         with:
           name: HAVA-PRO-APK
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
